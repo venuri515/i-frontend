@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment Variables (CRITICAL)
+.env
+.env.local
+
+# Build Outputs
+dist/
+build/
+*.log
+
+# System Files
+.DS_Store
+Thumbs.db
