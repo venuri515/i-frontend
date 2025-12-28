@@ -3,6 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
+// Use the Render URL if available, otherwise fallback to localhost for development
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function AdminEditProductPage() {
   const { id } = useParams(); // Retrieves ID from URL
   const navigate = useNavigate();
@@ -10,11 +13,15 @@ export default function AdminEditProductPage() {
     name: '', price: '', category: '', stock: '', description: '' 
   });
 
+  // Get token for authorized requests
+  const token = localStorage.getItem("token");
+
   // Fetch current product details when page loads
   useEffect(() => {
     const fetchItem = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/products/${id}`);
+        // Updated to use dynamic API_URL
+        const res = await axios.get(`${API_URL}/api/products/${id}`);
         setFormData(res.data);
       } catch (err) { 
         toast.error("Could not load hardware details"); 
@@ -29,11 +36,14 @@ export default function AdminEditProductPage() {
     e.preventDefault();
     const loadingToast = toast.loading("Updating catalog...");
     try {
-      await axios.put(`http://localhost:5000/api/products/${id}`, formData);
+      // Added dynamic URL and Authorization headers
+      await axios.put(`${API_URL}/api/products/${id}`, formData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       toast.success("Hardware Catalog Updated!", { id: loadingToast });
       navigate("/admin/all-products"); // Return to Manage Stock page
     } catch (err) { 
-      toast.error("Update failed", { id: loadingToast });
+      toast.error("Update failed: Check admin permissions", { id: loadingToast });
     }
   };
 
@@ -58,7 +68,7 @@ export default function AdminEditProductPage() {
         <div className="grid grid-cols-2 gap-6">
           <div>
             <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block">
-              Price ($)
+              Price (LKR)
             </label>
             <input 
               type="number" 

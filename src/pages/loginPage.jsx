@@ -3,6 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
+// This uses your Render URL when live, or localhost when you are coding
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -11,8 +14,13 @@ export default function LoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post("http://localhost:5000/api/users/login", { email, password });
+      // Updated the URL to use the dynamic API_URL variable
+      const res = await axios.post(`${API_URL}/api/users/login`, { email, password });
+      
+      // Save user data and token for other pages like Checkout to use
       localStorage.setItem("user", JSON.stringify(res.data.user));
+      localStorage.setItem("token", res.data.token); // Ensure you save the token here!
+      
       toast.success(`Access Authorized: Welcome ${res.data.user.firstName}`);
       
       if (res.data.user.role === "admin") {
@@ -27,7 +35,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full relative flex items-center justify-center overflow-hidden">
-      {/* BACKGROUND LAYER - Using root path based on your 'public' folder structure */}
+      {/* BACKGROUND LAYER */}
       <div className="absolute inset-0 -z-10">
         <img 
           src="/auth-bg.jpg" 

@@ -4,13 +4,17 @@ import axios from 'axios';
 import Header from '../components/header';
 import toast from 'react-hot-toast';
 
+// This pulls your Render URL from Vercel's environment variables
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function ProductPage() {
   const [products, setProducts] = useState([]);
   const navigate = useNavigate();
 
   const fetchProducts = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/products");
+      // Updated the URL to use the dynamic API_URL variable
+      const res = await axios.get(`${API_URL}/api/products`);
       setProducts(res.data);
     } catch (err) { 
       console.error(err); 
@@ -31,7 +35,6 @@ export default function ProductPage() {
           className="w-full h-full object-cover opacity-30" 
           alt="Products Background" 
         />
-        {/* Gradient overlay to ensure text readability */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black" />
       </div>
 
@@ -55,7 +58,8 @@ export default function ProductPage() {
               </div>
 
               <div className="flex items-center gap-12 pr-4">
-                <span className="text-3xl font-black italic tracking-tighter">${item.price}</span>
+                {/* Updated currency to LKR to match your local business */}
+                <span className="text-3xl font-black italic tracking-tighter">LKR {item.price?.toLocaleString()}</span>
                 <span className="text-blue-500 text-[10px] font-black uppercase tracking-[0.3em] group-hover:translate-x-2 transition-transform">
                   View Specs →
                 </span>

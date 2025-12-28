@@ -4,12 +4,16 @@ import axios from 'axios';
 import Header from '../components/header';
 import toast from 'react-hot-toast';
 
+// Use the Render URL if available, otherwise fallback to localhost for development
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
 
   useEffect(() => {
-    axios.get(`http://localhost:5000/api/products/${id}`)
+    // Updated the URL to use the dynamic API_URL variable
+    axios.get(`${API_URL}/api/products/${id}`)
       .then(res => setProduct(res.data))
       .catch(() => toast.error("Could not load product"));
   }, [id]);
@@ -35,14 +39,15 @@ export default function ProductDetailsPage() {
 
       <div className="max-w-6xl mx-auto pt-40 px-6 flex flex-col md:flex-row gap-12">
         <div className="flex-1 bg-white/5 p-12 rounded-[40px] border border-white/10 backdrop-blur-xl">
-          <img src={product.image} className="w-full h-96 object-contain" alt={product.name} />
+          {/* Ensure this matches your schema: product.image or product.images[0] */}
+          <img src={product.image || (product.images && product.images[0])} className="w-full h-96 object-contain" alt={product.name} />
         </div>
         
         <div className="flex-1 space-y-8">
           <h1 className="text-5xl font-black italic tracking-tighter">{product.name}</h1>
           <p className="text-blue-400 font-bold uppercase tracking-[0.3em]">{product.category}</p>
           <p className="text-gray-400 leading-relaxed text-lg">{product.description}</p>
-          <div className="text-4xl font-black">${product.price}</div>
+          <div className="text-4xl font-black">LKR {product.price?.toLocaleString()}</div>
           
           <button 
             onClick={addToCart}

@@ -3,6 +3,9 @@ import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
+// This pulls your Render URL from Vercel's environment variables
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function RegisterPage() {
   const [formData, setFormData] = useState({ email: "", password: "", firstName: "", lastName: "" });
   const navigate = useNavigate();
@@ -10,7 +13,8 @@ export default function RegisterPage() {
   const handleRegister = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("http://localhost:5000/api/users/register", formData);
+      // Updated the URL to use the dynamic API_URL variable
+      await axios.post(`${API_URL}/api/users/register`, formData);
       toast.success("Profile Created Successfully!");
       navigate("/login");
     } catch (err) {
@@ -35,22 +39,26 @@ export default function RegisterPage() {
                 placeholder="First Name" 
                 className="p-4 bg-black/30 border border-white/10 rounded-xl outline-none text-white focus:border-blue-500"
                 onChange={(e) => setFormData({...formData, firstName: e.target.value})} 
+                required
               />
               <input 
                 placeholder="Last Name" 
                 className="p-4 bg-black/30 border border-white/10 rounded-xl outline-none text-white focus:border-blue-500"
                 onChange={(e) => setFormData({...formData, lastName: e.target.value})} 
+                required
               />
             </div>
             <input 
               type="email" placeholder="Email Address" 
               className="w-full p-4 bg-black/30 border border-white/10 rounded-xl outline-none text-white focus:border-blue-500"
               onChange={(e) => setFormData({...formData, email: e.target.value})} 
+              required
             />
             <input 
               type="password" placeholder="Password" 
               className="w-full p-4 bg-black/30 border border-white/10 rounded-xl outline-none text-white focus:border-blue-500"
               onChange={(e) => setFormData({...formData, password: e.target.value})} 
+              required
             />
             <button className="w-full py-4 bg-blue-600 rounded-2xl font-black uppercase tracking-widest hover:bg-blue-500 transition-all text-white">
               Initialize Profile

@@ -4,12 +4,15 @@ import { getCart, getCartTotal } from '../utils/cart';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
+// This pulls the Render URL from your Vercel settings
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function CheckOut() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   
-  // Get user info from localStorage (saved during login)
+  // Get user info from localStorage
   const user = JSON.parse(localStorage.getItem("user"));
   const token = localStorage.getItem("token");
 
@@ -29,28 +32,30 @@ export default function CheckOut() {
     }
 
     setLoading(true);
+
     const orderData = {
       email: user.email,
       orderedItems: items.map(item => ({
         name: item.name,
         price: item.price,
         quantity: item.quantity,
-        image: item.images[0]
+        image: item.images ? item.images[0] : "" 
       })),
       total: getCartTotal()
     };
 
     try {
-      await axios.post("http://localhost:5000/api/orders", orderData, {
+      // Corrected API call using the dynamic URL
+      await axios.post(`${API_URL}/api/orders`, orderData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      localStorage.removeItem("cart"); // Clear cart on success
+      localStorage.removeItem("cart"); // Clear cart only on success
       alert("Order placed successfully!");
       navigate('/');
     } catch (err) {
-      console.error(err);
-      alert("Failed to place order.");
+      console.error("Order failed:", err);
+      alert("Failed to place order. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -83,8 +88,8 @@ export default function CheckOut() {
         <div className="bg-white/5 p-8 rounded-2xl border border-blue-500/20">
           <h2 className="text-2xl font-bold mb-6">Order Summary</h2>
           <div className="space-y-4 mb-6">
-            {items.map(item => (
-              <div key={item.key} className="flex justify-between text-sm">
+            {items.map((item, index) => (
+              <div key={index} className="flex justify-between text-sm">
                 <span>{item.name} (x{item.quantity})</span>
                 <span>LKR {(item.price * item.quantity).toLocaleString()}</span>
               </div>

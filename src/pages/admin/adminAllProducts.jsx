@@ -3,30 +3,44 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 
+// Use the Render URL from Vercel's environment variables
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function AdminAllProducts() {
   const [products, setProducts] = useState([]);
   
   // ROLE SECURITY CHECK
   const user = JSON.parse(localStorage.getItem("user"));
+  const token = localStorage.getItem("token"); // Retrieve token for secure deletion
   const isAdmin = user && user.role === "admin";
 
   const fetchProducts = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/products");
+      // Updated to use the dynamic API_URL
+      const res = await axios.get(`${API_URL}/api/products`);
       setProducts(res.data);
-    } catch (err) { console.error(err); }
+    } catch (err) { 
+      console.error(err); 
+      toast.error("Failed to load inventory for admin panel");
+    }
   };
 
   useEffect(() => { fetchProducts(); }, []);
 
   const handleDelete = async (id) => {
     if (!isAdmin) return toast.error("Unauthorized: Admin privileges required.");
+    
     if (window.confirm("Permanently delete this hardware?")) {
       try {
-        await axios.delete(`http://localhost:5000/api/products/${id}`);
+        // Added the dynamic URL and the Authorization header for security
+        await axios.delete(`${API_URL}/api/products/${id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
         toast.success("Inventory Updated");
         fetchProducts();
-      } catch (err) { toast.error("Delete failed"); }
+      } catch (err) { 
+        toast.error("Delete failed: Verify your admin token."); 
+      }
     }
   };
 
@@ -43,7 +57,7 @@ export default function AdminAllProducts() {
           </div>
 
           <div className="flex items-center gap-6">
-            <span className="font-bold text-white pr-4">${item.price}</span>
+            <span className="font-bold text-white pr-4">LKR {item.price?.toLocaleString()}</span>
             
             {/* ONLY RENDER ADMIN ACTIONS IF ROLE IS ADMIN */}
             {isAdmin && (
